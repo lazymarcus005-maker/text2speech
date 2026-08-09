@@ -1,0 +1,21 @@
+services:
+  tts-app:
+    build: .
+    container_name: tts-app
+    restart: unless-stopped
+    ports:
+      - "${TTS_HOST_PORT:-8765}:8765"
+    environment:
+      - TTS_PORT=8765
+      - TTS_HOST=0.0.0.0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8765/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
